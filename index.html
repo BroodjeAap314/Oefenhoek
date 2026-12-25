@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Oefenhoek Nederlands</title>
+<meta name="claude:search" content="Een oefentool voor Nederlands op B1-niveau met Chinese hulpteksten. Je oefent sterke werkwoorden, werkwoordsvormen, zinsvolgorde en het gebruik van er en het met invuloefeningen en woorden in de goede volgorde zetten. Lijkt op een digitaal werkboek of flashcards voor taalleerders. Schoon blauw ontwerp, werkt op telefoon en computer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
+<style>
+/* Layout: one narrow study column. Masthead, a four-part tab grid, then one panel at a time: explanation first, practice card second. */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --fg:#14203a; --muted:#56627d; --line:#d5dbea;
+  --accent:#24489b; --accent-fg:#ffffff; --accent-soft:#e3e9f9;
+  --subj:#d6e3ff; --verb:#f8dc7a;
+  --good:#1b6e45; --good-soft:#ddf2e6; --bad:#a82339; --bad-soft:#fbe3e7;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible','Segoe UI',system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1424; --surface:#151f36; --fg:#e7ecf8; --muted:#9ba7c4; --line:#27325a;
+    --accent:#8fb1ff; --accent-fg:#0d1424; --accent-soft:#1c2a52;
+    --subj:#24407f; --verb:#6a5812;
+    --good:#6fd6a2; --good-soft:#12382a; --bad:#ff93a4; --bad-soft:#3d1a24;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1424; --surface:#151f36; --fg:#e7ecf8; --muted:#9ba7c4; --line:#27325a;
+  --accent:#8fb1ff; --accent-fg:#0d1424; --accent-soft:#1c2a52;
+  --subj:#24407f; --verb:#6a5812;
+  --good:#6fd6a2; --good-soft:#12382a; --bad:#ff93a4; --bad-soft:#3d1a24;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:17px; line-height:1.55;
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:860px;margin-inline:auto}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.55rem;font-weight:700;margin-bottom:8px}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0 0 10px}
+small{font-size:.8rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.mast{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding-bottom:20px}
+.mast > div{min-width:0}
+.eyebrow{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.demo{margin:12px 0 0;font-size:1.1rem}
+.w{padding:1px 7px;border-radius:5px}
+.w-s{background:var(--subj)}
+.w-v{background:var(--verb)}
+.w-v2{box-shadow:inset 0 0 0 2px var(--verb)}
+.zh{color:var(--muted);font-size:.93em}
+.zh-off .zh{display:none}
+.zh-toggle{font:inherit;font-size:.95rem;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.zh-toggle[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:28px}
+.tabs a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-decoration:none;min-width:0}
+.tabs a b{font-family:var(--font-display);font-weight:700}
+.tabs a .zh{color:inherit;opacity:.8;font-size:.85rem}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+.intro p{max-width:65ch}
+.rules{display:grid;gap:22px;margin:22px 0}
+.rule{min-width:0}
+.rule p{max-width:65ch}
+.ex{font-size:1.08rem;margin:6px 0}
+.legend{font-size:.92rem;color:var(--muted);margin:14px 0 0}
+
+.group{margin-top:26px;min-width:0}
+.gnote{margin:4px 0 8px;max-width:65ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;white-space:normal}
+tr:last-child td{border-bottom:0}
+td.inf{font-weight:700}
+.seg{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 4px;max-width:100%;flex-wrap:wrap}
+.seg button{font:inherit;min-height:44px;padding:0 16px;border:0;background:var(--surface);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+ul.tight{margin:6px 0 10px;padding-left:20px;max-width:65ch}
+ul.tight li{margin-bottom:4px}
+
+.drill{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:34px}
+.drill-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.bar{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--good)}
+.link{font:inherit;font-size:.9rem;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+.q-inf{font-family:var(--font-display);font-size:2rem;font-weight:800;line-height:1.1}
+.q-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.f{display:block;margin-bottom:12px}
+.f > span{display:block;margin-bottom:4px;font-size:.95rem}
+input[type=text]{font:inherit;font-size:1.05rem;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;max-width:340px}
+input.inl{width:11ch;max-width:100%;margin:0 4px}
+.sent{font-size:1.25rem;line-height:1.9;margin-bottom:14px}
+.blank{display:inline-block;min-width:3.4ch;padding:0 10px;border-bottom:3px solid var(--accent);text-align:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.btn{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.55;cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.choices .btn{min-width:92px;font-size:1.15rem;font-weight:700}
+.ok{border-color:var(--good) !important;background:var(--good-soft) !important}
+.no{border-color:var(--bad) !important;background:var(--bad-soft) !important}
+.fb{margin-top:14px;min-height:1.4em}
+.fb .good{color:var(--good);font-weight:700}
+.fb .bad{color:var(--bad);font-weight:700}
+.fb p{margin:0 0 6px;max-width:65ch}
+.bank,.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.line{min-height:66px;border:2px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:12px}
+.line:empty::before{content:"Tik op de woorden in de goede volgorde.";color:var(--muted)}
+.bank{margin-bottom:14px;min-height:48px}
+.chip{font:inherit;font-size:1.05rem;padding:6px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);cursor:pointer}
+.line .chip{background:var(--accent-soft);border-color:var(--accent)}
+.trans{margin-bottom:12px;font-size:1.05rem}
+
+@media (prefers-reduced-motion:no-preference){
+  .bar i{transition:width .3s ease}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="mast">
+    <div>
+      <p class="eyebrow">Niveau B1 · 荷兰语 B1 练习</p>
+      <h1>Oefenhoek Nederlands</h1>
+      <p class="demo"><span class="w w-s">Ik</span> <span class="w w-v">oefen</span> elke dag Nederlands.</p>
+      <p class="legend">Blauw is het onderwerp, geel is het werkwoord op plaats 2.<span class="zh"> 蓝色是主语，黄色是第二位的动词。</span></p>
+    </div>
+    <button class="zh-toggle" id="zhToggle" type="button" aria-pressed="true">中文 aan</button>
+  </header>
+
+  <nav class="tabs" aria-label="Onderdelen">
+    <a href="#sterke-werkwoorden" data-tab="sterke-werkwoorden"><b>Sterke werkwoorden</b><span class="zh">不规则动词</span></a>
+    <a href="#vervoegen" data-tab="vervoegen"><b>Vervoegen</b><span class="zh">动词变位</span></a>
+    <a href="#zinnen" data-tab="zinnen"><b>Zinnen maken</b><span class="zh">造句</span></a>
+    <a href="#er-het" data-tab="er-het"><b>Er en het</b><span class="zh">er 和 het</span></a>
+  </nav>
+
+  <!-- 1. STERKE WERKWOORDEN -->
+  <section class="panel" id="p-sterke-werkwoorden" hidden>
+    <div class="intro">
+      <h2>Sterke werkwoorden</h2>
+      <p>Sterke werkwoorden krijgen in de verleden tijd een andere klinker. Je moet ze leren, maar ze volgen patronen. Leer ze per groep.</p>
+      <p class="zh">强变化动词（不规则动词）在过去时中元音会改变。需要背下来，但有规律可循，按组记忆最容易。</p>
+      <p>Je leert drie vormen: de verleden tijd in het enkelvoud (ik bleef), de verleden tijd in het meervoud (wij bleven) en de voltooide tijd (hij is gebleven).</p>
+      <p class="zh">要记三种形式：单数过去式、复数过去式、完成时（助动词 + 过去分词）。</p>
+    </div>
+    <div id="groups"></div>
+
+    <div class="drill">
+      <div class="drill-head">
+        <h2 style="margin:0">Oefen de vormen</h2>
+        <div class="stat" data-stat="sterk"><span class="num"></span><span class="bar"><i></i></span><button class="link" type="button" data-reset="sterk">Opnieuw beginnen</button></div>
+      </div>
+      <div id="svCard"></div>
+    </div>
+  </section>
+
+  <!-- 2. VERVOEGEN -->
+  <section class="panel" id="p-vervoegen" hidden>
+    <div class="intro">
+      <h2>Vervoegen</h2>
+      <p>Kies de tijd die je wilt oefenen.</p>
+      <div class="seg" role="group" aria-label="Kies de tijd">
+        <button type="button" data-mode="nu" aria-pressed="true">Nu <span class="zh">现在时</span></button>
+        <button type="button" data-mode="verleden" aria-pressed="false">Verleden tijd <span class="zh">过去时（规则）</span></button>
+      </div>
+    </div>
+
+    <div id="vLeerNu" class="rules">
+      <div class="rule">
+        <h3>Tegenwoordige tijd</h3>
+        <p>Neem de stam van het werkwoord (werken → werk) en voeg de goede uitgang toe.</p>
+        <p class="zh">取动词词干（werken → werk），再加上对应的词尾。</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Persoon</th><th>Vorm</th><th>Regel</th></tr></thead>
+          <tbody>
+            <tr><td>ik</td><td>werk</td><td>stam</td></tr>
+            <tr><td>jij / u</td><td>werkt</td><td>stam + t</td></tr>
+            <tr><td>hij / zij / het</td><td>werkt</td><td>stam + t</td></tr>
+            <tr><td>wij / jullie / zij</td><td>werken</td><td>hele werkwoord</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="rule">
+        <h3>Let op</h3>
+        <ul class="tight">
+          <li>Staat het werkwoord vóór jij? Dan geen t: <b>Werk</b> jij hier? <span class="zh">动词在 jij 前面（倒装）时不加 t。</span></li>
+          <li>maken → ik <b>maak</b> (twee a's) <span class="zh">元音要写双</span></li>
+          <li>leven → ik <b>leef</b> (v wordt f), reizen → ik <b>reis</b> (z wordt s) <span class="zh">v 变 f，z 变 s</span></li>
+          <li>praten → hij <b>praat</b> (de stam eindigt al op t, dus geen tweede t) <span class="zh">词干已经以 t 结尾，不再加 t</span></li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>Onregelmatige werkwoorden</h3>
+        <p class="zh">这些动词要单独记。</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Hele werkwoord</th><th>ik</th><th>jij</th><th>hij / zij</th><th>wij / jullie / zij</th></tr></thead>
+          <tbody>
+            <tr><td class="inf">zijn</td><td>ben</td><td>bent</td><td>is</td><td>zijn</td></tr>
+            <tr><td class="inf">hebben</td><td>heb</td><td>hebt</td><td>heeft</td><td>hebben</td></tr>
+            <tr><td class="inf">kunnen</td><td>kan</td><td>kunt / kan</td><td>kan</td><td>kunnen</td></tr>
+            <tr><td class="inf">willen</td><td>wil</td><td>wilt / wil</td><td>wil</td><td>willen</td></tr>
+            <tr><td class="inf">moeten</td><td>moet</td><td>moet</td><td>moet</td><td>moeten</td></tr>
+            <tr><td class="inf">gaan</td><td>ga</td><td>gaat</td><td>gaat</td><td>gaan</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div id="vLeerVl" class="rules" hidden>
+      <div class="rule">
+        <h3>Regelmatige verleden tijd: 't kofschip</h3>
+        <p>Kijk naar de laatste letter van de stam van het hele werkwoord (zonder -en). Staat die letter in <b>'t kofschip</b> (t, k, f, s, ch, p)? Dan eindigt de verleden tijd op <b>-te(n)</b> en de voltooide tijd op <b>-t</b>. Anders eindigt de verleden tijd op <b>-de(n)</b> en de voltooide tijd op <b>-d</b>.</p>
+        <p class="zh">看动词词干（不定式去掉 -en）的最后一个字母。如果是 t、k、f、s、ch、p 之一，过去式加 -te(n)，过去分词加 -t；否则过去式加 -de(n)，过去分词加 -d。</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Hele werkwoord</th><th>ik / jij / hij</th><th>wij / jullie / zij</th><th>Voltooid deelwoord</th></tr></thead>
+          <tbody>
+            <tr><td class="inf">werken</td><td>werkte</td><td>werkten</td><td>gewerkt</td></tr>
+            <tr><td class="inf">praten</td><td>praatte</td><td>praatten</td><td>gepraat</td></tr>
+            <tr><td class="inf">wonen</td><td>woonde</td><td>woonden</td><td>gewoond</td></tr>
+            <tr><td class="inf">maken</td><td>maakte</td><td>maakten</td><td>gemaakt</td></tr>
+            <tr><td class="inf">reizen</td><td>reisde</td><td>reisden</td><td>gereisd</td></tr>
+            <tr><td class="inf">leven</td><td>leefde</td><td>leefden</td><td>geleefd</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="rule">
+        <h3>Let op</h3>
+        <ul class="tight">
+          <li>Kijk naar het hele werkwoord: reizen heeft een z (reiz-), leven heeft een v (leev-). Die staan niet in 't kofschip, dus: reisde, leefde. <span class="zh">要看不定式：reizen 是 z，leven 是 v，都不在 't kofschip 里，所以用 -de。</span></li>
+          <li>Het voltooid deelwoord begint meestal met ge-. <span class="zh">过去分词通常以 ge- 开头。</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="drill">
+      <div class="drill-head">
+        <h2 style="margin:0">Vul het goede werkwoord in</h2>
+        <div class="stat" id="vStat" data-stat="nu"><span class="num"></span><span class="bar"><i></i></span><button class="link" type="button" id="vReset">Opnieuw beginnen</button></div>
+      </div>
+      <div id="vCard"></div>
+    </div>
+  </section>
+
+  <!-- 3. ZINNEN MAKEN -->
+  <section class="panel" id="p-zinnen" hidden>
+    <div class="intro">
+      <h2>Zinnen maken</h2>
+      <p>In het Nederlands staat het werkwoord op een vaste plaats. Als je de regels kent, kun je bijna elke zin bouwen.</p>
+      <p class="zh">荷兰语中动词的位置是固定的。掌握这几条规则，就能造出大多数句子。</p>
+      <p class="legend"><span class="w w-s">onderwerp</span> <span class="w w-v">werkwoord op plaats 2</span> <span class="w w-v2">tweede werkwoord</span></p>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <h3>1. Het werkwoord staat op plaats 2</h3>
+        <p class="ex"><span class="w w-s">Ik</span> <span class="w w-v">werk</span> elke dag in een restaurant.</p>
+        <p class="ex">Morgen <span class="w w-v">ga</span> <span class="w w-s">ik</span> naar de huisarts.</p>
+        <p>Begin je met iets anders dan het onderwerp (bijvoorbeeld een tijd)? Dan blijft het werkwoord op plaats 2 en komt het onderwerp daarna.</p>
+        <p class="zh">变位动词永远在第二位。句子以时间等别的成分开头时，动词仍在第二位，主语放到动词后面。</p>
+      </div>
+      <div class="rule">
+        <h3>2. Twee werkwoorden: het tweede gaat naar het einde</h3>
+        <p class="ex"><span class="w w-s">Ik</span> <span class="w w-v">wil</span> vandaag Nederlands <span class="w w-v2">leren</span>.</p>
+        <p class="ex"><span class="w w-s">Ik</span> <span class="w w-v">heb</span> gisteren een boek <span class="w w-v2">gelezen</span>.</p>
+        <p class="zh">有两个动词时，变位动词在第二位，另一个动词（不定式或过去分词）放在句末。</p>
+      </div>
+      <div class="rule">
+        <h3>3. Na omdat, dat en als staat het werkwoord aan het einde</h3>
+        <p class="ex">Ik blijf thuis omdat <span class="w w-s">ik</span> moe <span class="w w-v">ben</span>.</p>
+        <p class="ex">Omdat het regent, <span class="w w-v">blijf</span> <span class="w w-s">ik</span> thuis.</p>
+        <p>Begin je met de bijzin? Dan komt na de komma eerst het werkwoord en dan het onderwerp.</p>
+        <p class="zh">omdat、dat、als 引导的从句：动词放句末。从句放在句首时，逗号后主句的动词在主语之前。</p>
+      </div>
+      <div class="rule">
+        <h3>4. Vragen</h3>
+        <p class="ex"><span class="w w-v">Woon</span> <span class="w w-s">jij</span> hier?</p>
+        <p class="ex">Waar <span class="w w-v">woon</span> <span class="w w-s">jij</span>?</p>
+        <p class="zh">是非问句：动词放句首。带疑问词的问句：疑问词 + 动词 + 主语。</p>
+      </div>
+      <div class="rule">
+        <h3>5. Scheidbare werkwoorden</h3>
+        <p class="ex"><span class="w w-s">Ik</span> <span class="w w-v">sta</span> om zeven uur <span class="w w-v2">op</span>.</p>
+        <p>Het eerste deel (op) gaat naar het einde van de zin.</p>
+        <p class="zh">可分动词：前缀（如 op）放到句末。</p>
+      </div>
+    </div>
+
+    <div class="drill">
+      <div class="drill-head">
+        <h2 style="margin:0">Zet de woorden in de goede volgorde</h2>
+        <div class="stat" data-stat="zin"><span class="num"></span><span class="bar"><i></i></span><button class="link" type="button" data-reset="zin">Opnieuw beginnen</button></div>
+      </div>
+      <div id="zCard"></div>
+    </div>
+  </section>
+
+  <!-- 4. ER EN HET -->
+  <section class="panel" id="p-er-het" hidden>
+    <div class="intro">
+      <h2>Er en het</h2>
+      <p>Deze kleine woorden zijn lastig. Leer eerst waar ze voor staan.</p>
+      <p class="zh">这几个小词很难。先弄清楚它们各自的用法。</p>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <h3>Het</h3>
+        <ul class="tight">
+          <li>Weer, tijd en datum: <b>Het</b> regent. <b>Het</b> is vijf uur. <b>Het</b> is koud. <span class="zh">天气、时间、日期。</span></li>
+          <li>Een bepaald het-woord of een hele situatie: Heb je het boek? Ja, ik heb <b>het</b>. Ik weet <b>het</b> niet. <span class="zh">指代某个 het 词，或者整个情况。</span></li>
+          <li>Voorlopig onderwerp: <b>Het</b> is leuk om Nederlands te leren. <span class="zh">先用 het 占位，真正的主语在后面。</span></li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>Er</h3>
+        <ul class="tight">
+          <li>Iets bestaat of is aanwezig: <b>Er</b> is een probleem. <b>Er</b> staan drie stoelen in de kamer. <span class="zh">表示“有……”，后面是新信息。</span></li>
+          <li>Een plaats (daar): Ik woon in Utrecht. Ik woon <b>er</b> al tien jaar. <span class="zh">指前面提到的地点。</span></li>
+          <li>Een aantal, zonder het zelfstandig naamwoord: Heb je broers? Ja, ik heb <b>er</b> twee. <span class="zh">只说数量，不重复名词。</span></li>
+          <li>Plaats + voorzetsel: Ik ga <b>er</b> niet naartoe. <span class="zh">er + 介词（如 naartoe）。</span></li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>Ze</h3>
+        <p>Bij meer dan één bepaald ding of persoon gebruik je <b>ze</b>: Heb je de sleutels? Ja, ik heb <b>ze</b> in mijn tas.</p>
+        <p class="zh">指代复数的具体事物或人时用 ze。</p>
+      </div>
+    </div>
+
+    <div class="drill">
+      <div class="drill-head">
+        <h2 style="margin:0">Kies: er, het of ze</h2>
+        <div class="stat" data-stat="erhet"><span class="num"></span><span class="bar"><i></i></span><button class="link" type="button" data-reset="erhet">Opnieuw beginnen</button></div>
+      </div>
+      <div id="ehCard"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var norm=function(s){return s.trim().toLowerCase().replace(/\s+/g,' ').replace(/[.,!?]/g,'')};
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+  /* ---------- opslag per kijker ---------- */
+  var KEY='oefenhoek-v1', store={};
+  try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+  function bump(key,ok){var s=store[key]||(store[key]={n:0,ok:0});s.n++;if(ok)s.ok++;save();paintStats()}
+  function paintStats(){
+    $$('[data-stat]').forEach(function(el){
+      var s=store[el.dataset.stat]||{n:0,ok:0};
+      el.querySelector('.num').textContent=s.n?(s.ok+' van '+s.n+' goed'):'Nog niet begonnen';
+      el.querySelector('.bar i').style.width=s.n?Math.round(100*s.ok/s.n)+'%':'0%';
+    });
+  }
+  $$('[data-reset]').forEach(function(b){b.addEventListener('click',function(){store[b.dataset.reset]={n:0,ok:0};save();paintStats()})});
+
+  /* ---------- Chinese hulp aan/uit ---------- */
+  var zhOn=store.zh!==false, zhBtn=$('#zhToggle');
+  function paintZh(){document.body.classList.toggle('zh-off',!zhOn);zhBtn.setAttribute('aria-pressed',String(zhOn));zhBtn.textContent=zhOn?'中文 aan':'中文 uit'}
+  zhBtn.addEventListener('click',function(){zhOn=!zhOn;store.zh=zhOn;save();paintZh()});
+  paintZh();
+
+  /* ---------- voorlezen (alleen als er een Nederlandse stem is) ---------- */
+  function hasNl(){try{return 'speechSynthesis' in window&&speechSynthesis.getVoices().some(function(v){return /^nl/i.test(v.lang)})}catch(e){return false}}
+  function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+  function listenBtn(){return hasNl()?'<button class="link" type="button" data-speak>Luister</button>':''}
+  function wireSpeak(root,text){var b=root.querySelector('[data-speak]');if(b)b.addEventListener('click',function(){speak(text)})}
+
+  /* ---------- tabs via #hash ---------- */
+  var TABS=['sterke-werkwoorden','vervoegen','zinnen','er-het'];
+  function route(){
+    var h=(location.hash||'').slice(1), t=TABS.indexOf(h)>=0?h:TABS[0];
+    $$('.panel').forEach(function(p){p.hidden=p.id!=='p-'+t});
+    $$('.tabs a').forEach(function(a){a.setAttribute('aria-current',a.dataset.tab===t?'page':'false')});
+  }
+  window.addEventListener('hashchange',route);
+
+  /* =====================================================
+     1. STERKE WERKWOORDEN
+     [hele werkwoord, enkelvoud, meervoud, hulpwerkwoord(en), voltooid deelwoord, 中文]
+     ===================================================== */
+  var GROUPS=[
+    {name:'ij – ee – e',note:'De klinker ij wordt ee in de verleden tijd.',zh:'过去时中 ij 变成 ee。',verbs:[
+      ['blijven','bleef','bleven',['is'],'gebleven','留下，保持'],
+      ['schrijven','schreef','schreven',['heeft'],'geschreven','写'],
+      ['kijken','keek','keken',['heeft'],'gekeken','看'],
+      ['rijden','reed','reden',['heeft','is'],'gereden','开车，骑'],
+      ['begrijpen','begreep','begrepen',['heeft'],'begrepen','明白，理解']]},
+    {name:'i – o – o',note:'De klinker i wordt o, ook in het voltooid deelwoord.',zh:'i 变成 o，过去分词里也是 o。',verbs:[
+      ['drinken','dronk','dronken',['heeft'],'gedronken','喝'],
+      ['zingen','zong','zongen',['heeft'],'gezongen','唱歌'],
+      ['vinden','vond','vonden',['heeft'],'gevonden','找到，觉得'],
+      ['beginnen','begon','begonnen',['is'],'begonnen','开始'],
+      ['winnen','won','wonnen',['heeft'],'gewonnen','赢']]},
+    {name:'Verleden tijd met a',note:'Enkelvoud: a. Meervoud: a of aa (at – aten, las – lazen).',zh:'单数是 a，复数是 a 或 aa。',verbs:[
+      ['eten','at','aten',['heeft'],'gegeten','吃'],
+      ['geven','gaf','gaven',['heeft'],'gegeven','给'],
+      ['lezen','las','lazen',['heeft'],'gelezen','读，阅读'],
+      ['zien','zag','zagen',['heeft'],'gezien','看见'],
+      ['liggen','lag','lagen',['heeft'],'gelegen','躺，位于'],
+      ['zitten','zat','zaten',['heeft'],'gezeten','坐'],
+      ['vergeten','vergat','vergaten',['is'],'vergeten','忘记'],
+      ['nemen','nam','namen',['heeft'],'genomen','拿，取'],
+      ['spreken','sprak','spraken',['heeft'],'gesproken','说，讲'],
+      ['komen','kwam','kwamen',['is'],'gekomen','来']]},
+    {name:'Verleden tijd met ie',note:'Hier staat altijd ie in de verleden tijd.',zh:'过去时的元音是 ie。',verbs:[
+      ['houden','hield','hielden',['heeft'],'gehouden','握住，保持（houden van：喜欢）'],
+      ['vallen','viel','vielen',['is'],'gevallen','掉落，摔倒'],
+      ['lopen','liep','liepen',['heeft','is'],'gelopen','走路'],
+      ['slapen','sliep','sliepen',['heeft'],'geslapen','睡觉'],
+      ['helpen','hielp','hielpen',['heeft'],'geholpen','帮助'],
+      ['laten','liet','lieten',['heeft'],'gelaten','让，允许']]},
+    {name:'Verleden tijd met -cht',note:'Deze vier eindigen op -cht in de verleden tijd en in het voltooid deelwoord.',zh:'过去式和过去分词都以 -cht 结尾。',verbs:[
+      ['brengen','bracht','brachten',['heeft'],'gebracht','带来，送'],
+      ['denken','dacht','dachten',['heeft'],'gedacht','想，认为'],
+      ['kopen','kocht','kochten',['heeft'],'gekocht','买'],
+      ['zoeken','zocht','zochten',['heeft'],'gezocht','寻找']]},
+    {name:'Los te leren',note:'Zeer vaak nodig. Leer deze werkwoorden uit je hoofd.',zh:'非常常用，需要单独背下来。',verbs:[
+      ['gaan','ging','gingen',['is'],'gegaan','去'],
+      ['staan','stond','stonden',['heeft'],'gestaan','站，立'],
+      ['doen','deed','deden',['heeft'],'gedaan','做'],
+      ['zijn','was','waren',['is'],'geweest','是，在'],
+      ['weten','wist','wisten',['heeft'],'geweten','知道'],
+      ['worden','werd','werden',['is'],'geworden','变成，成为'],
+      ['krijgen','kreeg','kregen',['heeft'],'gekregen','得到，收到']]}
+  ];
+  var ALL=[];
+  GROUPS.forEach(function(g){g.verbs.forEach(function(v){ALL.push({inf:v[0],sg:v[1],pl:v[2],aux:v[3],pp:v[4],zh:v[5],g:g.name})})});
+
+  $('#groups').innerHTML=GROUPS.map(function(g){
+    return '<div class="group"><h3>'+esc(g.name)+'</h3>'+
+      '<p class="gnote">'+esc(g.note)+' <span class="zh">'+esc(g.zh)+'</span></p>'+
+      '<div class="tablewrap"><table><thead><tr><th>Hele werkwoord</th><th>Verleden tijd<br>ik, jij, hij</th><th>Verleden tijd<br>wij, jullie, zij</th><th>Voltooide tijd<br>hij …</th><th class="zh">中文</th></tr></thead><tbody>'+
+      g.verbs.map(function(v){return '<tr><td class="inf">'+v[0]+'</td><td>'+v[1]+'</td><td>'+v[2]+'</td><td>'+v[3].join(' / ')+' '+v[4]+'</td><td class="zh">'+esc(v[5])+'</td></tr>'}).join('')+
+      '</tbody></table></div></div>';
+  }).join('');
+
+  var sv={q:[],cur:null,done:false,touched:false};
+  function svNext(){
+    if(!sv.q.length)sv.q=shuffle(ALL.map(function(_,i){return i}));
+    sv.cur=ALL[sv.q.pop()];sv.done=false;
+    var v=sv.cur;
+    $('#svCard').innerHTML=
+      '<div class="q-head"><div class="q-inf">'+v.inf+'</div><div class="zh">'+esc(v.zh)+'</div></div>'+
+      '<form id="svForm" autocomplete="off" novalidate>'+
+      '<label class="f"><span>Verleden tijd, enkelvoud <span class="zh">单数过去式</span></span><input id="sv1" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ik …"></label>'+
+      '<label class="f"><span>Verleden tijd, meervoud <span class="zh">复数过去式</span></span><input id="sv2" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="wij …"></label>'+
+      '<label class="f"><span>Voltooide tijd, met heeft of is <span class="zh">完成时（助动词 + 过去分词）</span></span><input id="sv3" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="hij heeft … / hij is …"></label>'+
+      '<div class="actions"><button class="btn primary" type="submit" id="svBtn">Controleer</button></div>'+
+      '<div class="fb" id="svFb" aria-live="polite"></div></form>';
+    if(sv.touched)$('#sv1').focus();
+  }
+  $('#svCard').addEventListener('submit',function(e){
+    e.preventDefault();sv.touched=true;
+    if(sv.done){svNext();return}
+    var pron=function(s){return norm(s).replace(/^(ik|jij|je|hij|zij|ze|het|wij|we|jullie|u)\s+/,'')};
+    var v=sv.cur,a=pron($('#sv1').value),b=pron($('#sv2').value),c=pron($('#sv3').value);
+    if(!a&&!b&&!c){$('#svFb').innerHTML='<p>Typ eerst je antwoorden.</p>';return}
+    var ok1=a===v.sg,ok2=b===v.pl;
+    var ok3=v.aux.some(function(x){return c===x+' '+v.pp});
+    var ppOnly=!ok3&&c.slice(-v.pp.length)===v.pp;
+    [['sv1',ok1],['sv2',ok2],['sv3',ok3]].forEach(function(p){var el=$('#'+p[0]);el.classList.add(p[1]?'ok':'no');el.readOnly=true});
+    var all=ok1&&ok2&&ok3;
+    var correct='ik '+v.sg+' · wij '+v.pl+' · hij '+v.aux.join(' / ')+' '+v.pp;
+    var fb='';
+    if(all)fb+='<p><span class="good">Goed!</span> '+esc(correct)+'</p>';
+    else{
+      fb+='<p><span class="bad">Nog niet helemaal.</span> Juist: <b>'+esc(correct)+'</b></p>';
+      if(ppOnly)fb+='<p>Het voltooid deelwoord klopt. Let op het hulpwerkwoord: '+v.aux.join(' of ')+'.</p>';
+    }
+    fb+='<p class="zh">分组：'+esc(v.g)+'</p>'+listenBtn();
+    $('#svFb').innerHTML=fb;
+    wireSpeak($('#svFb'),'Ik '+v.sg+'. Wij '+v.pl+'. Hij '+v.aux[0]+' '+v.pp+'.');
+    $('#svBtn').textContent='Volgende';
+    sv.done=true;bump('sterk',all);
+  });
+
+  /* =====================================================
+     2. VERVOEGEN
+     ===================================================== */
+  var NU=[
+    {q:'Ik ___ (werken) in een restaurant.',a:['werk'],t:'ik → de stam: werk',z:'ik 用词干：werk'},
+    {q:'Jij ___ (wonen) in Utrecht.',a:['woont'],t:'jij → stam + t: woon + t',z:'jij 用词干 + t'},
+    {q:'___ jij (wonen) hier?',a:['woon'],t:'Het werkwoord staat voor jij: geen t.',z:'动词在 jij 前面（倒装）：不加 t。'},
+    {q:'Hij ___ (maken) het eten.',a:['maakt'],t:'hij → stam + t: maak + t',z:'hij 用词干 + t；元音写双：maak'},
+    {q:'Wij ___ (leren) Nederlands.',a:['leren'],t:'wij → het hele werkwoord',z:'wij 用完整的不定式'},
+    {q:'Hij ___ (praten) heel snel.',a:['praat'],t:'De stam eindigt al op t (praat). Geen tweede t.',z:'词干已经以 t 结尾，不再加 t。'},
+    {q:'Ik ___ (reizen) naar Amsterdam.',a:['reis'],t:'reizen → reis (z wordt s)',z:'z 变 s'},
+    {q:'Hij ___ (leven) gezond.',a:['leeft'],t:'leven → leef (v wordt f) + t',z:'v 变 f，再加 t'},
+    {q:'Ik ___ (zijn) moe.',a:['ben'],t:'zijn is onregelmatig: ik ben',z:'zijn 是不规则动词：ik ben'},
+    {q:'Jij ___ (zijn) laat.',a:['bent'],t:'zijn is onregelmatig: jij bent',z:'jij bent'},
+    {q:'Hij ___ (hebben) een auto.',a:['heeft'],t:'hebben is onregelmatig: hij heeft',z:'hij heeft'},
+    {q:'Ik ___ (kunnen) goed zwemmen.',a:['kan'],t:'kunnen: ik kan',z:'ik kan（不加 t）'},
+    {q:'Wij ___ (zijn) thuis.',a:['zijn'],t:'wij → zijn',z:'wij zijn'},
+    {q:'Ik ___ (willen) koffie.',a:['wil'],t:'willen: ik wil',z:'ik wil'},
+    {q:'Jullie ___ (gaan) naar school.',a:['gaan'],t:'jullie → het hele werkwoord',z:'jullie 用完整的不定式'},
+    {q:'Hij ___ (gaan) naar huis.',a:['gaat'],t:'gaan: ik ga, hij gaat',z:'ik ga，hij gaat'},
+    {q:'Ik ___ (komen) uit China.',a:['kom'],t:'ik → de stam: kom',z:'ik 用词干'},
+    {q:'Jij ___ (moeten) werken.',a:['moet'],t:'moeten: jij moet (geen t extra)',z:'jij moet（词干已以 t 结尾）'},
+    {q:'Jullie ___ (hebben) tijd.',a:['hebben'],t:'jullie → het hele werkwoord',z:'jullie hebben'}
+  ];
+  var VL=[
+    {q:'Gisteren ___ ik acht uur (werken).',a:['werkte'],t:'werk: de k staat in \'t kofschip → -te',z:'词干 werk 以 k 结尾，在 \'t kofschip 里 → -te'},
+    {q:'Ik heb gisteren acht uur ___ (werken).',a:['gewerkt'],t:'ge- + werk + t',z:'ge- + 词干 + t'},
+    {q:'Wij ___ vroeger in Deventer (wonen).',a:['woonden'],t:'woon: de n staat niet in \'t kofschip → -den (meervoud)',z:'词干 woon 以 n 结尾，不在 \'t kofschip 里 → 复数 -den'},
+    {q:'Ik heb vijf jaar in Deventer ___ (wonen).',a:['gewoond'],t:'ge- + woon + d',z:'ge- + 词干 + d'},
+    {q:'Hij ___ lang met mij (praten).',a:['praatte'],t:'praat: de t staat in \'t kofschip → -te',z:'词干 praat 以 t 结尾 → -te'},
+    {q:'Ik heb de hele dag ___ (praten).',a:['gepraat'],t:'De stam eindigt al op t: ge- + praat',z:'词干已经以 t 结尾：ge- + praat'},
+    {q:'Vorig jaar ___ wij naar Italië (reizen).',a:['reisden'],t:'reizen heeft een z (reiz-). De z staat niet in \'t kofschip → -den.',z:'不定式里是 z，不在 \'t kofschip 里 → -den'},
+    {q:'Ik heb veel ___ (reizen).',a:['gereisd'],t:'ge- + reis + d',z:'ge- + reis + d'},
+    {q:'De kinderen ___ het huiswerk (maken).',a:['maakten'],t:'maak: de k staat in \'t kofschip → -ten (meervoud)',z:'词干 maak 以 k 结尾 → 复数 -ten'},
+    {q:'Ik heb een taart ___ (maken).',a:['gemaakt'],t:'ge- + maak + t',z:'ge- + maak + t'},
+    {q:'Ik ___ gisteren veel nieuwe woorden (leren).',a:['leerde'],t:'leer: de r staat niet in \'t kofschip → -de',z:'词干 leer 以 r 结尾 → -de'},
+    {q:'Ik heb een brief ___ (sturen).',a:['gestuurd'],t:'stuur: de r staat niet in \'t kofschip → -d',z:'词干 stuur 以 r 结尾 → 过去分词 -d'},
+    {q:'Zij heeft vroeger in China ___ (leven).',a:['geleefd'],t:'leven heeft een v (leev-). De v staat niet in \'t kofschip → -d.',z:'不定式里是 v，不在 \'t kofschip 里 → -d'},
+    {q:'Ik ___ vroeger in een restaurant (werken).',a:['werkte'],t:'werk + te',z:'werk + te'}
+  ];
+  var vMode='nu',vQ={q:[],cur:null,done:false,touched:false};
+  function vItems(){return vMode==='nu'?NU:VL}
+  function vNext(){
+    if(!vQ.q.length)vQ.q=shuffle(vItems().map(function(_,i){return i}));
+    vQ.cur=vItems()[vQ.q.pop()];vQ.done=false;
+    var parts=vQ.cur.q.split('___');
+    $('#vCard').innerHTML='<form id="vForm" autocomplete="off" novalidate>'+
+      '<p class="sent">'+esc(parts[0])+'<input id="vIn" class="inl" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Antwoord" size="9">'+esc(parts[1]||'')+'</p>'+
+      '<div class="actions"><button class="btn primary" type="submit" id="vBtn">Controleer</button></div>'+
+      '<div class="fb" id="vFb" aria-live="polite"></div></form>';
+    if(vQ.touched)$('#vIn').focus();
+  }
+  $('#vCard').addEventListener('submit',function(e){
+    e.preventDefault();vQ.touched=true;
+    if(vQ.done){vNext();return}
+    var it=vQ.cur,inp=$('#vIn'),val=norm(inp.value);
+    if(!val){$('#vFb').innerHTML='<p>Typ eerst een antwoord.</p>';return}
+    var ok=it.a.indexOf(val)>=0;
+    inp.classList.add(ok?'ok':'no');inp.readOnly=true;
+    $('#vFb').innerHTML=(ok?'<p><span class="good">Goed!</span> <b>'+esc(it.a[0])+'</b></p>':'<p><span class="bad">Nog niet goed.</span> Juist: <b>'+esc(it.a[0])+'</b></p>')+
+      '<p>'+esc(it.t)+'</p><p class="zh">'+esc(it.z)+'</p>';
+    $('#vBtn').textContent='Volgende';
+    vQ.done=true;bump(vMode,ok);
+  });
+  $$('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      vMode=b.dataset.mode;
+      $$('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+      $('#vLeerNu').hidden=vMode!=='nu';$('#vLeerVl').hidden=vMode!=='verleden';
+      $('#vStat').dataset.stat=vMode;
+      vQ.q=[];vNext();paintStats();
+    });
+  });
+  $('#vReset').addEventListener('click',function(){store[vMode]={n:0,ok:0};save();paintStats()});
+
+  /* =====================================================
+     3. ZINNEN MAKEN
+     ===================================================== */
+  var ZINNEN=[
+    {nl:'Ik werk elke dag in een restaurant.',alt:['Elke dag werk ik in een restaurant.','In een restaurant werk ik elke dag.'],zh:'我每天在一家餐厅工作。',r:'Het werkwoord (werk) staat op plaats 2.',rz:'变位动词（werk）在第二位。'},
+    {nl:'Morgen ga ik naar de huisarts.',alt:['Ik ga morgen naar de huisarts.'],zh:'明天我去看家庭医生。',r:'Je begint met een tijd (morgen). Het werkwoord blijft op plaats 2, daarna komt het onderwerp.',rz:'以时间（morgen）开头，动词仍在第二位，主语在动词后面。'},
+    {nl:'Ik wil vandaag Nederlands leren.',alt:['Vandaag wil ik Nederlands leren.'],zh:'我今天想学荷兰语。',r:'Twee werkwoorden: wil staat op plaats 2, leren staat aan het einde.',rz:'两个动词：wil 在第二位，leren 在句末。'},
+    {nl:'Ik heb gisteren een boek gelezen.',alt:['Gisteren heb ik een boek gelezen.'],zh:'我昨天读了一本书。',r:'Voltooide tijd: heb staat op plaats 2, gelezen staat aan het einde.',rz:'完成时：heb 在第二位，过去分词 gelezen 在句末。'},
+    {nl:'Ik weet niet dat hij ziek is.',alt:[],zh:'我不知道他生病了。',r:'Na dat staat het werkwoord (is) aan het einde.',rz:'dat 引导的从句：动词 is 在句末。'},
+    {nl:'Ik blijf thuis omdat ik moe ben.',alt:['Omdat ik moe ben, blijf ik thuis.'],zh:'我待在家里，因为我累了。',r:'Na omdat staat het werkwoord (ben) aan het einde.',rz:'omdat 引导的从句：动词 ben 在句末。'},
+    {nl:'Ik sta elke ochtend om zeven uur op.',alt:['Elke ochtend sta ik om zeven uur op.','Om zeven uur sta ik elke ochtend op.'],zh:'我每天早上七点起床。',r:'Scheidbaar werkwoord (opstaan): sta op plaats 2, op aan het einde.',rz:'可分动词 opstaan：sta 在第二位，op 在句末。'},
+    {nl:'Waar woon jij?',alt:[],zh:'你住在哪里？',r:'Vraagwoord, dan het werkwoord, dan het onderwerp.',rz:'疑问词 + 动词 + 主语。'},
+    {nl:'Kun je mij helpen?',alt:[],zh:'你能帮我吗？',r:'Ja/nee-vraag: het werkwoord staat vooraan.',rz:'是非问句：动词放在句首。'},
+    {nl:'Omdat het regent, blijf ik thuis.',alt:['Ik blijf thuis omdat het regent.'],zh:'因为下雨，我待在家里。',r:'Begin je met de bijzin? Dan komt na de komma eerst het werkwoord (blijf) en dan het onderwerp (ik).',rz:'从句在前时，逗号后先是动词 blijf，再是主语 ik。'}
+  ];
+  var strip=function(s){return s.replace(/[.,?!]/g,'')};
+  var zin={q:[],cur:null,toks:[],order:[],placed:[],done:false};
+  function zNext(){
+    if(!zin.q.length)zin.q=shuffle(ZINNEN.map(function(_,i){return i}));
+    var z=ZINNEN[zin.q.pop()];zin.cur=z;zin.done=false;zin.placed=[];
+    zin.toks=z.nl.split(' ').map(strip);
+    zin.toks[0]=zin.toks[0].toLowerCase();
+    var good=[z.nl].concat(z.alt).map(function(s){return strip(s).toLowerCase()});
+    var idx=zin.toks.map(function(_,i){return i}),o,n=0;
+    do{o=shuffle(idx);n++}while(n<12&&good.indexOf(o.map(function(i){return zin.toks[i].toLowerCase()}).join(' '))>=0);
+    zin.order=o;
+    $('#zCard').innerHTML='<p class="trans"><b>'+esc(z.zh)+'</b></p>'+
+      '<div class="line" id="zLine" aria-label="Jouw zin"></div>'+
+      '<div class="bank" id="zBank" aria-label="Woorden"></div>'+
+      '<div class="actions"><button class="btn primary" type="button" id="zCheck">Controleer</button><button class="btn" type="button" id="zClear">Wis</button></div>'+
+      '<div class="fb" id="zFb" aria-live="polite"></div>';
+    zPaint();
+    $('#zCheck').addEventListener('click',zCheck);
+    $('#zClear').addEventListener('click',function(){if(zin.done)return;zin.placed=[];zPaint()});
+  }
+  function zChip(i){return '<button type="button" class="chip" data-i="'+i+'">'+esc(zin.toks[i])+'</button>'}
+  function zPaint(){
+    $('#zBank').innerHTML=zin.order.filter(function(i){return zin.placed.indexOf(i)<0}).map(zChip).join('');
+    $('#zLine').innerHTML=zin.placed.map(zChip).join('');
+  }
+  function zToggle(e){
+    var b=e.target.closest('.chip');if(!b||zin.done)return;
+    var i=+b.dataset.i,p=zin.placed.indexOf(i);
+    if(p>=0)zin.placed.splice(p,1);else zin.placed.push(i);
+    zPaint();
+  }
+  $('#zCard').addEventListener('click',function(e){if(e.target.closest('#zLine,#zBank'))zToggle(e)});
+  function zCheck(){
+    if(zin.done){zNext();return}
+    if(zin.placed.length<zin.toks.length){$('#zFb').innerHTML='<p>Gebruik eerst alle woorden.</p>';return}
+    var z=zin.cur,mine=zin.placed.map(function(i){return zin.toks[i].toLowerCase()}).join(' ');
+    var good=[z.nl].concat(z.alt).map(function(s){return strip(s).toLowerCase()});
+    var ok=good.indexOf(mine)>=0;
+    $('#zLine').classList.add(ok?'ok':'no');
+    var fb=ok?'<p><span class="good">Goed!</span> '+esc(z.nl)+'</p>':'<p><span class="bad">Nog niet goed.</span> Een goede zin: <b>'+esc(z.nl)+'</b></p>';
+    if(ok&&z.alt.length)fb+='<p>Ook goed: '+z.alt.map(esc).join(' · ')+'</p>';
+    fb+='<p>'+esc(z.r)+'</p><p class="zh">'+esc(z.rz)+'</p>'+listenBtn();
+    $('#zFb').innerHTML=fb;wireSpeak($('#zFb'),z.nl);
+    $('#zCheck').textContent='Volgende';$('#zClear').disabled=true;
+    zin.done=true;bump('zin',ok);
+  }
+
+  /* =====================================================
+     4. ER EN HET
+     ===================================================== */
+  var EH=[
+    {q:'___ regent al de hele dag.',a:'het',t:'Weer: het regent. Het verwijst nergens naar.',z:'天气用 het，它不指代任何东西。'},
+    {q:'Ik woon in Rotterdam. Ik woon ___ al tien jaar.',a:'er',t:'Er betekent hier daar: het is de plaats Rotterdam.',z:'这里的 er 表示“在那里”，指前面的地点。'},
+    {q:'___ is een probleem met de printer.',a:'er',t:'Er is: iets bestaat of is aanwezig. Het probleem is nieuwe informatie.',z:'er is 表示“有……”，后面是新信息。'},
+    {q:'Heb je broers of zussen? Ja, ik heb ___ twee.',a:'er',t:'Je noemt alleen het aantal (twee). Het woord broers of zussen herhaal je niet.',z:'只说数量，不重复名词时用 er。'},
+    {q:'Weet jij waar de sleutel is? Nee, ik weet ___ niet.',a:'het',t:'Het verwijst naar de hele vraag: waar de sleutel is.',z:'het 指代整个问题/整个情况。'},
+    {q:'___ is vijf uur.',a:'het',t:'Tijd: het is vijf uur.',z:'时间用 het。'},
+    {q:'Heb je de sleutels? Ja, ik heb ___ in mijn tas.',a:'ze',t:'De sleutels is meervoud en bepaald. Dan gebruik je ze.',z:'复数的具体物品用 ze。'},
+    {q:'Heb je mijn boek? Ja, ik heb ___ hier.',a:'het',t:'Het boek is een het-woord en je bedoelt één bepaald boek. Dan gebruik je het.',z:'het boek 是 het 词，指特定的一本书，用 het。'},
+    {q:'In de kamer staan ___ drie stoelen.',a:'er',t:'Er + staan: je zegt dat er iets is, zonder bepaald lidwoord (drie stoelen).',z:'er + staan：说明某处有什么东西（drie stoelen 没有定冠词）。'},
+    {q:'___ is moeilijk om goed Nederlands te schrijven.',a:'het',t:'Het is het voorlopig onderwerp. Het echte onderwerp komt later: om … te schrijven.',z:'het 先占位，真正的主语在后面（om … te schrijven）。'},
+    {q:'Kom je ook naar het feest? Nee, ik ga ___ niet naartoe.',a:'er',t:'Naar het feest wordt er … naartoe: plaats + voorzetsel.',z:'naar het feest → er … naartoe：地点 + 介词。'},
+    {q:'___ is koud buiten.',a:'het',t:'Weer: het is koud.',z:'天气用 het。'}
+  ];
+  var eh={q:[],cur:null,done:false};
+  function ehNext(){
+    if(!eh.q.length)eh.q=shuffle(EH.map(function(_,i){return i}));
+    eh.cur=EH[eh.q.pop()];eh.done=false;
+    var parts=eh.cur.q.split('___');
+    $('#ehCard').innerHTML='<p class="sent">'+esc(parts[0])+'<span class="blank" id="ehBlank">&nbsp;</span>'+esc(parts[1]||'')+'</p>'+
+      '<div class="choices" id="ehChoices" role="group" aria-label="Kies het goede woord"><button type="button" class="btn" data-a="er">er</button><button type="button" class="btn" data-a="het">het</button><button type="button" class="btn" data-a="ze">ze</button></div>'+
+      '<div class="fb" id="ehFb" aria-live="polite"></div>'+
+      '<div class="actions" id="ehNextRow" hidden><button type="button" class="btn primary" id="ehNextBtn">Volgende</button></div>';
+  }
+  $('#ehCard').addEventListener('click',function(e){
+    var nb=e.target.closest('#ehNextBtn');if(nb){ehNext();return}
+    var b=e.target.closest('#ehChoices .btn');if(!b||eh.done)return;
+    var it=eh.cur,ok=b.dataset.a===it.a;
+    $$('#ehChoices .btn').forEach(function(x){x.disabled=true;if(x.dataset.a===it.a)x.classList.add('ok')});
+    if(!ok)b.classList.add('no');
+    $('#ehBlank').textContent=it.a;
+    $('#ehFb').innerHTML=(ok?'<p><span class="good">Goed!</span></p>':'<p><span class="bad">Nog niet goed.</span> Juist: <b>'+it.a+'</b></p>')+'<p>'+esc(it.t)+'</p><p class="zh">'+esc(it.z)+'</p>';
+    $('#ehNextRow').hidden=false;
+    eh.done=true;bump('erhet',ok);
+  });
+
+  /* ---------- start ---------- */
+  svNext();vNext();zNext();ehNext();
+  paintStats();route();
+})();
+</script>
+
+</body>
+</html>
